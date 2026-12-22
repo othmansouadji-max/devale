@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dévale</title>
+<meta name="description" content="Ski, VTT, BMX, parachute, hélico et surf tracté en montagne, en monde ouvert. Courses, figures, défis et multijoueur gratuit dans le navigateur.">
+<meta property="og:title" content="Dévale"><meta property="og:description" content="Ski, VTT, BMX, parachute, hélico et surf tracté en montagne, en monde ouvert. Courses, figures, défis et multijoueur gratuit dans le navigateur."><meta property="og:image" content="apercu.jpg"><meta property="og:type" content="website"><meta name="theme-color" content="#0b141b">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="polices.css">
+<style>
+:root{color-scheme:dark;--ink:#f3f6f9;--panel:rgba(12,20,28,.58);--acc:#ff6a2b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d1620;color:var(--ink);font:15px/1.4 Barlow,system-ui,sans-serif}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+.panel{position:fixed;background:var(--panel);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:12px;padding:12px 14px;pointer-events:auto}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:2;transition:opacity .3s}
+#hud.off{opacity:0}
+h1{font:700 26px/1.05 "Barlow Condensed",system-ui,sans-serif;margin:0 0 2px}
+#zones{display:flex;flex-wrap:wrap;gap:6px}
+button{font:600 14px Barlow,system-ui,sans-serif;color:var(--ink);background:rgba(255,255,255,.12);border:0;border-radius:8px;padding:0 12px;min-height:36px;cursor:pointer}
+button:hover{background:rgba(255,255,255,.22)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.on{background:var(--acc);color:#1a0d05}
+.row{display:flex;gap:6px;margin-top:6px;align-items:center;justify-content:space-between;font-size:13px}
+#help{left:12px;bottom:12px;font-size:13px;max-width:min(420px,calc(100vw - 230px))}
+#help b{color:#ffc29e;font-weight:600}
+#mapbox{right:12px;bottom:12px;padding:8px;text-align:center}
+#mini{display:block;width:170px;height:170px;border-radius:8px}
+#zone{font:700 18px "Barlow Condensed",system-ui,sans-serif;margin-top:6px}
+#load{position:fixed;inset:0;z-index:5;display:grid;place-content:center;gap:10px;text-align:center;background:radial-gradient(circle at 50% 40%,#23415a,#0d1620 70%)}
+#load b{font:700 72px "Barlow Condensed",system-ui,sans-serif}
+.bar{width:min(320px,80vw);height:6px;background:rgba(255,255,255,.15);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+#tip{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--panel);padding:10px 16px;border-radius:10px;font-weight:600;pointer-events:none;transition:opacity .4s}
+#cross{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(255,255,255,.7);display:none}
+details summary{cursor:pointer;list-style:none}details summary::-webkit-details-marker{display:none}details summary::before{content:'▸ ';}details[open] summary::before{content:'▾ '}
+#starts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#sports{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.lbl{font-size:12px;text-transform:uppercase;letter-spacing:.08em;opacity:.65;margin:10px 0 5px}
+#speedo{left:50%;bottom:14px;transform:translateX(-50%);text-align:center;padding:8px 18px;min-width:150px}
+#speedo .v{font:700 44px/1 "Barlow Condensed",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#speedo .u{font-size:13px;opacity:.7}
+#speedo .s{display:flex;justify-content:space-between;gap:14px;font-size:13px;margin-top:4px;opacity:.85}
+#speedo .s b{color:#ffc29e;font-variant-numeric:tabular-nums}
+#cbar{height:4px;margin-top:6px;border-radius:2px;background:rgba(255,255,255,.15);overflow:hidden}#charge{display:block;height:100%;width:0;background:var(--acc)}
+#trick{position:fixed;left:50%;top:16%;transform:translate(-50%,10px) scale(.96);text-align:center;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;text-shadow:0 2px 12px rgba(0,0,0,.55)}
+#trick.show{opacity:1;transform:translate(-50%,0) scale(1)}
+#trick b{display:block;max-width:80vw;font:700 36px/1.05 "Barlow Condensed",system-ui,sans-serif;color:#fff;text-transform:uppercase;letter-spacing:.02em}
+#trick span{display:block;font:700 22px "Barlow Condensed",system-ui,sans-serif;color:#ffc29e;margin-top:2px}
+#trick.bad b{color:#ff8b7a}#trick.meh span{color:#ffe08a}
+#prompt{left:50%;bottom:130px;transform:translateX(-50%);display:none;font-weight:600}
+#prompt b{color:#ffc29e}#prompt b:empty,#prompt b:empty+.sep{display:none}#prompt.hot{background:#e2342a;font-size:20px}#prompt.hot b{color:#fff}.tag.lz>i{background:#ff6a2b}
+#tbtns{position:fixed;right:16px;bottom:200px;display:none;flex-direction:column;gap:12px;pointer-events:auto}
+#tbtns [hidden],#racesh[hidden]{display:none}#tbtns button{width:74px;height:74px;border-radius:50%;background:rgba(12,20,28,.6);font-size:15px}
+@media(pointer:coarse){#tbtns{display:flex}}
+body.free #speedo,body.free #tbtns,body.free #prompt,body.free #trick{display:none}
+body:not(.free) .freeonly{display:none}
+body.free .skionly,body.bike .skionly,body.free .bikeonly,body:not(.bike) .bikeonly{display:none}
+@media(max-width:700px){#speedo .v{font-size:34px}#mini{width:120px;height:120px}}
+#races{display:flex;flex-wrap:wrap;gap:6px}#races i{font-style:normal;color:#ffc29e;font-variant-numeric:tabular-nums;margin-left:3px}
+#racebar{left:50%;top:12px;transform:translateX(-50%);display:none;text-align:center;padding:8px 18px 10px}
+body.racing:not(.free) #racebar{display:block}body.racing #hchip{display:none}
+#rname{font-weight:600;font-size:14px}#rtime{font:700 44px/1 "Barlow Condensed",system-ui,sans-serif;font-variant-numeric:tabular-nums;min-width:4.2em}
+#racebar .row{font-size:14px;gap:16px;white-space:nowrap}#racebar .row:last-child{justify-content:center}#rdelta{font-weight:700;min-width:3.5em;font-variant-numeric:tabular-nums}.good{color:#7dffab}.late{color:#ff9d8c}
+#count{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);font:700 130px/1 "Barlow Condensed",system-ui,sans-serif;text-shadow:0 4px 30px rgba(0,0,0,.6);pointer-events:none}
+body.racing #trick{top:25%}body.racing #tip{display:none}body.racing:has(#result:not([hidden])) #racebar{display:none}
+#result{left:50%;top:50%;transform:translate(-50%,-50%);width:min(380px,calc(100vw - 24px));padding:20px 22px;background:rgba(12,20,28,.88);text-align:center;z-index:4}#result[hidden]{display:none}
+#resname{font-weight:600}#restime{font:700 68px/1 "Barlow Condensed",system-ui,sans-serif;font-variant-numeric:tabular-nums;margin:4px 0}
+#resmedal{display:inline-block;margin-top:12px;padding:3px 14px;border-radius:20px;font:700 20px "Barlow Condensed",system-ui,sans-serif;background:rgba(255,255,255,.14)}#resmedal.m0{background:#f2c230;color:#2b1f00}#resmedal.m1{background:#cfd6dc;color:#1b2026}#resmedal.m2{background:#cd8450;color:#241203}
+#resnext{font-size:14px;opacity:.8;margin-top:4px}#restop{list-style:none;margin:14px 0;padding:0;text-align:left;font-variant-numeric:tabular-nums}#restop li{display:flex;justify-content:space-between;padding:5px 10px;border-radius:6px}#restop li.me{background:rgba(255,106,43,.28)}
+#result .row{justify-content:center;gap:10px}#result button{min-height:44px;padding:0 20px}
+#mpbtn{width:100%;margin-top:8px;min-height:44px;font-size:16px;background:var(--acc);color:#1a0d05}#mpbtn:hover{background:#ff8350}
+#mp{left:50%;top:50%;transform:translate(-50%,-50%);width:min(480px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow-y:auto;padding:20px 22px;background:rgba(12,20,28,.93);z-index:6}#mp[hidden],#mp [hidden]{display:none}
+#mp h2{font:700 30px/1.05 "Barlow Condensed",system-ui,sans-serif;margin:0}#mp h3{font-weight:600;font-size:15px;margin:18px 0 8px}
+.mphead{display:flex;justify-content:space-between;align-items:center;gap:12px}#mp button{min-height:44px}#mp p{margin:8px 0 0;font-size:14px;color:#c3ccd4}
+#mp input{font:600 16px Barlow,system-ui,sans-serif;color:var(--ink);background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:8px;height:44px;padding:0 12px;width:100%}
+#mp label{display:block;font-weight:600;margin-top:14px;margin-bottom:6px}#mp .go{background:var(--acc);color:#1a0d05}#mp .go:hover{background:#ff8350}#mp button:disabled{opacity:.45;cursor:default}
+#mpcols{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}#mpcols button{width:44px;padding:0;background:none;display:grid;place-items:center}#mpcols i,.pdot{display:block;width:28px;height:28px;border-radius:50%;background:var(--c)}#mpcols button[aria-checked=true] i{box-shadow:0 0 0 3px #0c141c,0 0 0 6px #fff}
+.pdot{width:14px;height:14px;flex:none}.mprow{display:flex;gap:8px}.mprow>*{flex:1}.mprow .fix{flex:none}#mpcode{text-transform:uppercase;letter-spacing:.2em}
+#mpnew{width:100%;margin-top:18px;font-size:16px}#mperr{color:#ffb3a6!important;min-height:1.4em}
+.mplist{list-style:none;margin:0;padding:0;display:grid;gap:4px}.mplist li{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.07);border-radius:8px;padding:4px 6px 4px 12px;min-height:52px}.mplist b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mplist span{color:#b4bec7;font-size:14px;white-space:nowrap}.mplist .end{margin-left:auto}
+#mpcur{font:700 52px/1 "Barlow Condensed",system-ui,sans-serif;letter-spacing:.1em}.chips{display:flex;flex-wrap:wrap;gap:6px}.chips+.chips{margin-top:8px}
+#tags{position:fixed;inset:0;overflow:hidden;pointer-events:none}.tag{position:absolute;left:0;top:0;display:flex;gap:6px;align-items:center;white-space:nowrap;font-weight:600;font-size:14px;padding:2px 9px 3px;border-radius:12px;background:rgba(12,20,28,.62);will-change:transform}.tag .st i{width:auto;height:auto;background:none}.tag>i{width:9px;height:9px;border-radius:50%;background:var(--c)}.tag span{color:#c9d3db;font-variant-numeric:tabular-nums}
+#toast{position:fixed;left:50%;bottom:190px;transform:translateX(-50%);background:var(--panel);padding:8px 16px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .3s}#toast.show{opacity:1}
+#drbtn{width:100%;margin-top:6px;min-height:40px}
+#dress{position:fixed;left:0;top:0;bottom:0;width:min(400px,46vw);padding:20px 22px;background:linear-gradient(90deg,rgba(10,17,24,.92) 70%,rgba(10,17,24,.72));overflow-y:auto;pointer-events:auto;display:flex;flex-direction:column}#dress[hidden]{display:none}
+#dress h2{font:700 34px/1.05 "Barlow Condensed",system-ui,sans-serif;margin:0}#dress button{min-height:40px}#drtabs button{padding:0 9px}#dress .go{background:var(--acc);color:#1a0d05}#drtabs{display:grid;grid-template-columns:repeat(4,auto);gap:4px;margin:16px 0 4px}#drbody{flex:1}#drbody h3{font-weight:600;font-size:14px;margin:16px 0 8px}
+.sw{display:grid;grid-template-columns:repeat(12,1fr);gap:5px}#dress .sw button{min-height:0;aspect-ratio:1;padding:0;border-radius:6px;background:var(--c);border:2px solid rgba(255,255,255,.16)}#dress .sw button[aria-checked=true]{border-color:#fff;box-shadow:0 0 0 2px var(--acc)}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.opts button{padding:4px 6px;line-height:1.15}.opts button.lock{opacity:.5;cursor:not-allowed}.opts small{display:block;color:#ffd15a;font-size:12px}#drstars{color:#ffd15a;font-weight:600}
+@media(max-width:700px){#dress{width:100vw;top:auto;height:52vh;background:rgba(10,17,24,.93)}#drtabs button{padding:0 6px}}
+body.netrace #rrestart{display:none}#restop .pdot{margin-right:10px;align-self:center}#restop li>span{overflow:hidden;text-overflow:ellipsis}#restop li.net{justify-content:flex-start}#restop li.net b{margin-left:auto;white-space:nowrap;padding-left:10px}
+#defbar{left:50%;top:12px;transform:translateX(-50%);display:none;text-align:center;padding:8px 18px 10px}body.defi:not(.free) #defbar{display:block}
+#dbname{font-weight:600;font-size:14px}#dbval{font:700 40px/1.05 "Barlow Condensed",system-ui,sans-serif;font-variant-numeric:tabular-nums}#defbar .row{gap:16px;white-space:nowrap}
+#talk{left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100vw - 24px));padding:20px 22px;background:rgba(12,20,28,.93);z-index:6}#talk[hidden]{display:none}#talk h2{font:700 30px/1.05 "Barlow Condensed",system-ui,sans-serif;margin:0}#talk button{min-height:44px}#talk p{margin:8px 0 14px;color:#dbe2e8}#talk .mplist b{white-space:normal}
+.st{color:#ffd15a;letter-spacing:.05em}.st i{font-style:normal;opacity:.28}#dlist{display:grid;gap:4px;max-height:210px;overflow-y:auto}#dlist button{display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left}#dstars{color:#ffd15a}
+.tag.npc>i{background:#ffd15a}
+@media(max-width:700px){#speedo{left:12px;transform:none;min-width:0}}
+#hbar{position:fixed;left:12px;top:12px;display:flex;gap:10px;align-items:center;pointer-events:auto}#menubtn{min-height:40px;background:var(--panel);backdrop-filter:blur(8px);padding:0 16px}#hchip{font-weight:600;font-size:14px;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+#time{right:12px;top:12px;display:flex;gap:10px;align-items:center}body:not(.free) #time{display:none}
+#home{position:fixed;inset:0;z-index:5;pointer-events:none}#home[hidden]{display:none}
+#hside{position:absolute;left:0;top:0;bottom:0;width:min(520px,100vw);padding:clamp(20px,5vh,48px) clamp(20px,4vw,56px) 84px;pointer-events:auto;overflow-y:auto;background:linear-gradient(90deg,rgba(9,16,23,.9) 0%,rgba(9,16,23,.8) 68%,rgba(9,16,23,0) 100%)}
+body.sub #hside,body.pause #hside{background:linear-gradient(90deg,rgba(9,16,23,.95) 0%,rgba(9,16,23,.88) 72%,rgba(9,16,23,0) 100%)}
+#htitle h1{font:700 clamp(72px,13vh,132px)/.86 "Barlow Condensed",system-ui,sans-serif;margin:0;letter-spacing:-.01em;text-shadow:0 6px 40px rgba(0,0,0,.45)}#htitle p{margin:10px 0 0;font-size:18px;color:#e6edf2}
+body.sub #htitle,body.pause #htitle p{display:none}body.pause #htitle h1{font-size:56px}
+#hmain{display:grid;gap:4px;margin-top:clamp(16px,4vh,38px);max-width:340px}#hmain button{min-height:46px;text-align:left;font:600 22px "Barlow Condensed",system-ui,sans-serif;background:none;padding:0 16px;letter-spacing:.01em}#hmain button:hover,#hmain button:focus-visible{background:rgba(255,255,255,.14)}#hmain .go{background:var(--acc);color:#1a0d05;font-weight:700;font-size:26px;min-height:58px;margin-bottom:6px}#hmain .go:hover,#hmain .go:focus-visible{background:#ff8350}#hmain .st{font-size:17px;margin-left:8px}#home .pg[hidden],#hmain button[hidden]{display:none}#hmain #mpbtn,#hmain #drbtn{margin:0;color:var(--ink);width:auto}
+#home h2{font:700 44px/1 "Barlow Condensed",system-ui,sans-serif;margin:0 0 14px}#home h3{font-weight:600;font-size:15px;margin:24px 0 8px}#home section p{margin:0 0 14px;color:#cfd8df;max-width:44ch}
+#hback{min-height:44px;padding:0 18px 0 14px;margin:0 0 20px}#hback[hidden]{display:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}.grid2 button{min-height:46px;text-align:left}#races i{font-style:normal;color:#ffc29e;font-variant-numeric:tabular-nums;float:right}#sports button{min-height:46px}#home .go{background:var(--acc);color:#1a0d05}
+#dlist{max-height:none}#dlist button{min-height:48px}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:48px;border-bottom:1px solid rgba(255,255,255,.09)}.srow input{width:210px;accent-color:var(--acc);height:28px}.seg{display:flex;gap:3px}.seg button{min-height:38px;padding:0 11px}
+#keys table{width:100%;border-collapse:collapse;font-size:14px}#keys td{padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08)}#keys td:first-child{width:46%;color:#ffc29e;font-weight:600}#keys th{text-align:left;padding-top:16px;font-size:14px}
+body.menu #hud>:not(#home):not(#toast):not(#mp):not(#talk),body.stage #hud>:not(#dress):not(#home):not(#toast):not(#mp):not(#talk){display:none!important}#mp,#talk{z-index:7}
+#tuto{left:50%;top:14px;transform:translateX(-50%);width:min(460px,calc(100vw - 24px));text-align:center;padding:14px 20px}#tuto[hidden]{display:none}#tustep{font-size:13px;color:#c3ccd4}#tutxt{font:600 24px/1.2 "Barlow Condensed",system-ui,sans-serif;margin:4px 0 10px;min-height:58px;display:grid;place-content:center}#tutxt kbd,#keys kbd,#prompt b{font:inherit;color:#ffc29e}#tuto .bar{width:100%}#tuquit{margin-top:10px;background:none;font-size:13px;min-height:32px;color:#c3ccd4}#tuto.ok #tutxt{color:#7dffab}
+@media(max-width:700px){#hside{background:linear-gradient(0deg,rgba(9,16,23,.94) 55%,rgba(9,16,23,.2));display:flex;flex-direction:column;justify-content:flex-end}body.sub #hside,body.pause #hside{background:rgba(9,16,23,.94);justify-content:flex-start}#hmain{max-width:none}#hmain button{min-height:44px}.srow{flex-wrap:wrap;padding:6px 0}}
+@media(max-height:640px){#hmain button{min-height:38px;font-size:19px}#hmain .go{min-height:46px}#htitle h1{font-size:64px}}
+body:has(#tuto:not([hidden])) #trick{top:31%}
+@media(prefers-reduced-motion:reduce){.bar i,#hud{transition:none}}
+</style>
+</head>
+<body>
+<div id="load"><b>Dévale</b><span id="lstep">Chargement du moteur 3D</span><div class="bar"><i id="lbar"></i></div></div>
+<canvas id="c" tabindex="0"></canvas>
+<div id="hud">
+  <div id="tags"></div>
+  <div id="hbar"><button id="menubtn" title="Échap">Menu</button><span id="hchip"></span></div>
+  <div class="panel freeonly" id="time"><span id="spd">Vitesse 1×</span><button id="ground" title="Touche G">Au sol</button><button id="modebtn" title="Touche V">Reprendre le pilote</button></div>
+  <div id="home" role="dialog" aria-label="Menu" hidden>
+    <div id="hside">
+      <button id="hback" hidden>‹ Retour</button>
+      <div id="htitle"><h1>Dévale</h1><p>Ski, VTT, BMX, parachute, hélico et surf en montagne</p></div>
+      <nav id="hmain" class="pg" data-pg="main">
+        <button data-go="resume" id="hresume" class="go">Jouer</button>
+        <button data-go="restart" id="hrestart">Recommencer la course</button>
+        <button data-go="quit" id="hquit">Quitter la course</button>
+        <button data-go="play">Choisir une descente</button>
+        <button data-go="defis">Défis <span id="dstars" class="st"></span></button>
+        <button id="mpbtn">Multijoueur</button>
+        <button id="drbtn">Vestiaire</button>
+        <button data-go="tuto" id="htuto">Tutoriel</button>
+        <button data-go="set">Réglages</button>
+      </nav>
+      <section class="pg" data-pg="play" hidden><h2>Choisir une descente</h2>
+        <div id="sports" role="group" aria-label="Sport"><button data-sport="ski">Ski</button><button data-sport="vtt">VTT</button><button data-sport="bmx">BMX</button><button data-sport="para">Parachute et hélico</button><button data-sport="surf">Surf et bateau</button></div>
+        <h3>Ride libre</h3><div id="starts" class="grid2"></div>
+        <h3 id="racesh">Courses chronométrées</h3><div id="races" class="grid2"></div>
+        <h3>Survoler la montagne</h3><div id="zones" class="chips"></div>
+      </section>
+      <section class="pg" data-pg="defis" hidden><h2>Défis</h2><p>Douze riders t'attendent sur la montagne. Chaque étoile gagnée débloque du style au vestiaire.</p><div id="dlist"></div></section>
+      <section class="pg" data-pg="tuto" hidden><h2>Tutoriel</h2><p>Deux minutes pour apprendre les gestes, directement sur la neige, au bike park, sur le lac ou dans le ciel.</p>
+        <div class="grid2"><button data-tuto="ski" class="go">Apprendre le ski</button><button data-tuto="vtt" class="go">Apprendre le vélo</button><button data-tuto="para" class="go">Apprendre le parachute</button><button data-tuto="heli" class="go">Piloter l'hélico</button><button data-tuto="surf" class="go">Apprendre le surf</button></div>
+        <h3>Toutes les touches</h3><div id="keys"></div></section>
+      <section class="pg" data-pg="set" hidden><h2>Réglages</h2>
+        <h3>Son</h3>
+        <label class="srow" for="vg"><span>Volume général</span><input type="range" id="vg" min="0" max="1" step="0.05"></label>
+        <label class="srow" for="vm"><span>Musique</span><input type="range" id="vm" min="0" max="1" step="0.05"></label>
+        <label class="srow" for="ve"><span>Glisse et effets</span><input type="range" id="ve" min="0" max="1" step="0.05"></label>
+        <label class="srow" for="va"><span>Nature et public</span><input type="range" id="va" min="0" max="1" step="0.05"></label>
+        <div class="srow"><span>Morceau : <span id="mustrack">Coupée</span></span><button id="musnext">Suivant</button></div>
+        <h3>Image</h3>
+        <div class="srow"><span>Qualité</span><div class="seg" id="gfx"></div></div>
+        <div class="srow"><span>Skieurs et public</span><div class="seg" id="npcq"></div></div>
+        <label class="srow" for="sun"><span>Heure du jour</span><input type="range" id="sun" min="1" max="62" value="26" step="0.5"></label>
+        <h3>Commandes</h3>
+        <label class="srow" for="sens"><span>Sensibilité caméra</span><input type="range" id="sens" min="0.3" max="2.5" value="1" step="0.1"></label>
+        <div class="srow"><span>Caméra verticale</span><div class="seg" id="invy"></div></div>
+        <div class="srow"><span>Clavier</span><div class="seg" id="kbd"></div></div>
+        <h3>Progression</h3><button id="wipe">Effacer mes temps, étoiles et tenues</button>
+      </section>
+    </div>
+  </div>
+  <div class="panel" id="tuto" role="status" hidden><div id="tustep"></div><div id="tutxt"></div><div class="bar"><i id="tubar"></i></div><button id="tuquit">Passer le tutoriel</button></div>
+  <div class="panel" id="mapbox"><canvas id="mini" width="340" height="340"></canvas><div id="zone">—</div></div>
+  <div id="tip" style="opacity:0"></div>
+  <div class="panel" id="speedo"><div class="v" id="kmh">0</div><div class="u">km/h</div><div class="s"><span><span id="altl">Alt.</span> <b id="alt">0</b></span><span>Score <b id="score">0</b></span></div><div id="cbar"><i id="charge"></i></div></div>
+  <div class="panel" id="prompt"><b id="pkey">E</b><span class="sep"> : </span><span id="ptxt">prendre le télésiège</span></div>
+  <div id="trick"></div>
+  <div class="panel" id="racebar"><div id="rname"></div><div id="rtime">0:00,00</div><div class="row"><span id="rgate"></span><span id="rdelta"></span><span id="rbest"></span></div><div class="row"><button id="rrestart" title="Touche T">Recommencer (T)</button><button id="rquit" title="Touche X">Quitter (X)</button></div></div>
+  <div id="count" aria-live="assertive"></div>
+  <div class="panel" id="result" role="dialog" aria-label="Résultat de la course" hidden><div id="resname"></div><div id="restime"></div><div id="resinfo"></div><div id="resmedal"></div><div id="resnext"></div><ol id="restop"></ol><div class="row"><button id="ragain" class="on">Rejouer (T)</button><button id="rquit2">Quitter (X)</button></div></div>
+  <div class="panel" id="defbar"><div id="dbname"></div><div id="dbval"></div><div class="row"><span id="dbinfo"></span><button id="dbquit" title="Touche X">Abandonner (X)</button></div></div>
+  <div class="panel" id="talk" role="dialog" aria-label="Défi" hidden><div class="mphead"><h2 id="tkname"></h2><button id="tkclose" title="Échap">Fermer</button></div><p id="tkline"></p><ul class="mplist" id="tklv"></ul></div>
+  <div id="dress" role="dialog" aria-label="Vestiaire" hidden><div class="mphead"><h2>Vestiaire</h2><button id="drclose" title="Échap" class="go">Terminé</button></div><div id="drtabs" role="tablist"></div><div id="drbody"></div><div class="row"><button id="drrand">Au hasard</button><span id="drstars"></span></div></div>
+  <div id="tbtns"><button id="tjump">Saut</button><button id="tgrab">Grab</button><button id="tmore" hidden>Place</button></div>
+  <div id="toast" role="status"></div>
+  <div class="panel" id="mp" role="dialog" aria-label="Multijoueur" hidden>
+    <div class="mphead"><h2>Multijoueur</h2><button id="mpclose" title="Échap">Fermer</button></div>
+    <div id="mphome">
+      <label for="mpnick">Ton pseudo</label><input id="mpnick" maxlength="16" autocomplete="off" spellcheck="false">
+      <div id="mpcols" role="radiogroup" aria-label="Ta couleur de joueur"></div>
+      <button id="mpnew" class="go">Créer une partie</button>
+      <label for="mpcode">Rejoindre avec un code</label>
+      <div class="mprow"><input id="mpcode" maxlength="4" autocomplete="off" spellcheck="false" placeholder="4 lettres"><button id="mpjoin" class="fix">Rejoindre</button></div>
+      <h3>Parties ouvertes</h3><ul class="mplist" id="mpopen"></ul>
+    </div>
+    <div id="mpparty" hidden>
+      <h3>Code de la partie</h3>
+      <div class="mprow" style="align-items:center"><div id="mpcur"></div><button id="mpcopy" class="fix">Copier le code</button></div>
+      <p>Pour inviter un ami : envoie-lui l'adresse affichée dans la barre du navigateur, ou donne-lui le code. Aucun compte à créer.</p>
+      <h3 id="mpcount"></h3><ul class="mplist" id="mpwho"></ul>
+      <h3>Course à plusieurs</h3><div id="mphost"><div class="chips" id="mpsport"></div><div class="chips" id="mprace"></div><button id="mpgo" class="go" style="width:100%;margin-top:12px"></button></div><p id="mpwait"></p>
+      <button id="mpleave" style="width:100%;margin-top:18px">Quitter la partie</button>
+    </div>
+    <p id="mperr" role="status"></p>
+  </div>
+  <div id="cross"></div>
+</div>
+<script>if (location.protocol === "file:") document.getElementById("lstep").textContent = "Ce jeu se lance depuis un site : mets ces fichiers en ligne (voir README.md).";</script>
+<script type="module" src="jeu.js"></script>
+</body>
+</html>
