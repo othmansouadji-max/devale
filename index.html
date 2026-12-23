@@ -96,7 +96,10 @@ body.netrace #rrestart{display:none}#restop .pdot{margin-right:10px;align-self:c
 .st{color:#ffd15a;letter-spacing:.05em}.st i{font-style:normal;opacity:.28}#dlist{display:grid;gap:4px;max-height:210px;overflow-y:auto}#dlist button{display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left}#dstars{color:#ffd15a}
 .tag.npc>i{background:#ffd15a}
 @media(max-width:700px){#speedo{left:12px;transform:none;min-width:0}}
-#hbar{position:fixed;left:12px;top:12px;display:flex;gap:10px;align-items:center;pointer-events:auto}#menubtn{min-height:40px;background:var(--panel);backdrop-filter:blur(8px);padding:0 16px}#hchip{font-weight:600;font-size:14px;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+#hbar{position:fixed;left:12px;top:12px;display:flex;gap:10px;align-items:center;pointer-events:auto}#menubtn,#vehbtn{min-height:40px;background:var(--panel);backdrop-filter:blur(8px);padding:0 16px}#hchip{font-weight:600;font-size:14px;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+#vehkey{color:#ffc29e;margin-left:4px}@media(pointer:coarse){#vehkey{display:none}}
+#wheel{position:fixed;inset:0;z-index:4;display:grid;place-items:center;background:radial-gradient(circle,rgba(8,14,20,.5) 25%,rgba(8,14,20,.2) 75%);touch-action:none}#wheel[hidden]{display:none}#whbox{position:relative;width:min(560px,94vw,88vh);aspect-ratio:1}#whbox svg{display:block;width:100%;height:100%}#whmid{position:absolute;inset:29%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;pointer-events:none;border-radius:50%;background:rgba(12,20,28,.82);padding:8%}#whname{font:700 clamp(20px,4.6vmin,32px)/1.05 "Barlow Condensed",system-ui,sans-serif}#whtxt{margin-top:4px;font-size:clamp(12px,2vmin,15px);line-height:1.25;color:#dbe2e8}
+#wheel g{cursor:pointer}#wheel .seg{fill:rgba(12,20,28,.8)}#wheel .ico{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}#wheel text{font:600 21px "Barlow Condensed",system-ui,sans-serif;fill:var(--ink);text-anchor:middle}#wheel .num{font-size:14px;opacity:.6}#wheel g.on .seg{fill:var(--acc)}#wheel g.on .ico{stroke:#1a0d05}#wheel g.on text{fill:#1a0d05;opacity:1}@media(pointer:coarse){#wheel .num{display:none}}
 #time{right:12px;top:12px;display:flex;gap:10px;align-items:center}body:not(.free) #time{display:none}
 #home{position:fixed;inset:0;z-index:5;pointer-events:none}#home[hidden]{display:none}
 #hside{position:absolute;left:0;top:0;bottom:0;width:min(520px,100vw);padding:clamp(20px,5vh,48px) clamp(20px,4vw,56px) 84px;pointer-events:auto;overflow-y:auto;background:linear-gradient(90deg,rgba(9,16,23,.9) 0%,rgba(9,16,23,.8) 68%,rgba(9,16,23,0) 100%)}
@@ -123,7 +126,7 @@ body:has(#tuto:not([hidden])) #trick{top:31%}
 <canvas id="c" tabindex="0"></canvas>
 <div id="hud">
   <div id="tags"></div>
-  <div id="hbar"><button id="menubtn" title="Échap">Menu</button><span id="hchip"></span></div>
+  <div id="hbar"><button id="menubtn" title="Échap">Menu</button><button id="vehbtn" title="Faire apparaître un véhicule">Véhicules <b id="vehkey">A</b></button><span id="hchip"></span></div>
   <div class="panel freeonly" id="time"><span id="spd">Vitesse 1×</span><button id="ground" title="Touche G">Au sol</button><button id="modebtn" title="Touche V">Reprendre le pilote</button></div>
   <div id="home" role="dialog" aria-label="Menu" hidden>
     <div id="hside">
@@ -205,6 +208,7 @@ body:has(#tuto:not([hidden])) #trick{top:31%}
   </div>
   <div id="cross"></div>
 </div>
+<div id="wheel" role="dialog" aria-label="Roue des véhicules" hidden><div id="whbox"><div id="whmid"><b id="whname"></b><span id="whtxt"></span></div></div></div>
 <script>if (location.protocol === "file:") document.getElementById("lstep").textContent = "Ce jeu se lance depuis un site : mets ces fichiers en ligne (voir README.md).";</script>
 <script type="module" src="jeu.js"></script>
 </body>
