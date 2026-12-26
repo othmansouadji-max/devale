@@ -64,7 +64,10 @@ body.racing:not(.free) #racebar{display:block}body.racing #hchip{display:none}
 #rname{font-weight:600;font-size:14px}#rtime{font:700 44px/1 "Barlow Condensed",system-ui,sans-serif;font-variant-numeric:tabular-nums;min-width:4.2em}
 #racebar .row{font-size:14px;gap:16px;white-space:nowrap}#racebar .row:last-child{justify-content:center}#rdelta{font-weight:700;min-width:3.5em;font-variant-numeric:tabular-nums}.good{color:#7dffab}.late{color:#ff9d8c}
 #count{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);font:700 130px/1 "Barlow Condensed",system-ui,sans-serif;text-shadow:0 4px 30px rgba(0,0,0,.6);pointer-events:none}
-body.racing #trick{top:25%}body.racing #tip{display:none}body.racing:has(#result:not([hidden])) #racebar{display:none}
+body.racing #trick{top:34%}
+#road{left:50%;top:176px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:7px 18px 7px 10px;pointer-events:none;border-left:5px solid var(--tc)}#road[hidden],body.free #road{display:none}#road svg{display:block;width:46px;height:46px}#road path{fill:none;stroke:var(--tc);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}#roadn{font:700 25px/1.05 "Barlow Condensed",system-ui,sans-serif;white-space:nowrap}#roadd{font-weight:600;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}#road.now{background:var(--tc);color:#15110a}#road.now path{stroke:#15110a}#road.lost{background:rgba(150,28,20,.82)}
+body.racing:not(.free) #mini{width:min(280px,34vw,40vh);height:min(280px,34vw,40vh)}.tag.gate>i{background:#ff3b30}
+#races h4{grid-column:1/-1;margin:10px 0 0;font:600 14px Barlow,system-ui,sans-serif;color:#ffc29e}#offp[hidden]{display:none}body.racing #tip{display:none}body.racing:has(#result:not([hidden])) #racebar{display:none}
 #result{left:50%;top:50%;transform:translate(-50%,-50%);width:min(380px,calc(100vw - 24px));padding:20px 22px;background:rgba(12,20,28,.88);text-align:center;z-index:4}#result[hidden]{display:none}
 #resname{font-weight:600}#restime{font:700 68px/1 "Barlow Condensed",system-ui,sans-serif;font-variant-numeric:tabular-nums;margin:4px 0}
 #resmedal{display:inline-block;margin-top:12px;padding:3px 14px;border-radius:20px;font:700 20px "Barlow Condensed",system-ui,sans-serif;background:rgba(255,255,255,.14)}#resmedal.m0{background:#f2c230;color:#2b1f00}#resmedal.m1{background:#cfd6dc;color:#1b2026}#resmedal.m2{background:#cd8450;color:#241203}
@@ -146,10 +149,11 @@ body:has(#tuto:not([hidden])) #trick{top:31%}
       <section class="pg" data-pg="play" hidden><h2>Choisir une descente</h2>
         <div id="sports" role="group" aria-label="Sport"><button data-sport="ski">Ski</button><button data-sport="vtt">VTT</button><button data-sport="bmx">BMX</button><button data-sport="para">Parachute et hélico</button><button data-sport="surf">Surf et bateau</button></div>
         <h3>Ride libre</h3><div id="starts" class="grid2"></div>
+        <div id="offp"><h3>Hors-piste, déposé au sommet</h3><div id="starts2" class="grid2"></div></div>
         <h3 id="racesh">Courses chronométrées</h3><div id="races" class="grid2"></div>
         <h3>Survoler la montagne</h3><div id="zones" class="chips"></div>
       </section>
-      <section class="pg" data-pg="defis" hidden><h2>Défis</h2><p>Douze riders t'attendent sur la montagne. Chaque étoile gagnée débloque du style au vestiaire.</p><div id="dlist"></div></section>
+      <section class="pg" data-pg="defis" hidden><h2>Défis</h2><p>Seize riders t'attendent sur la montagne. Chaque étoile gagnée débloque du style au vestiaire.</p><div id="dlist"></div></section>
       <section class="pg" data-pg="tuto" hidden><h2>Tutoriel</h2><p>Deux minutes pour apprendre les gestes, directement sur la neige, au bike park, sur le lac ou dans le ciel.</p>
         <div class="grid2"><button data-tuto="ski" class="go">Apprendre le ski</button><button data-tuto="vtt" class="go">Apprendre le vélo</button><button data-tuto="para" class="go">Apprendre le parachute</button><button data-tuto="heli" class="go">Piloter l'hélico</button><button data-tuto="surf" class="go">Apprendre le surf</button></div>
         <h3>Toutes les touches</h3><div id="keys"></div></section>
@@ -179,6 +183,7 @@ body:has(#tuto:not([hidden])) #trick{top:31%}
   <div class="panel" id="prompt"><b id="pkey">E</b><span class="sep"> : </span><span id="ptxt">prendre le télésiège</span></div>
   <div id="trick"></div>
   <div class="panel" id="racebar"><div id="rname"></div><div id="rtime">0:00,00</div><div class="row"><span id="rgate"></span><span id="rdelta"></span><span id="rbest"></span></div><div class="row"><button id="rrestart" title="Touche T">Recommencer (T)</button><button id="rquit" title="Touche X">Quitter (X)</button></div></div>
+  <div class="panel" id="road" hidden><div id="roadi"></div><div><div id="roadn"></div><div id="roadd"></div></div></div>
   <div id="count" aria-live="assertive"></div>
   <div class="panel" id="result" role="dialog" aria-label="Résultat de la course" hidden><div id="resname"></div><div id="restime"></div><div id="resinfo"></div><div id="resmedal"></div><div id="resnext"></div><ol id="restop"></ol><div class="row"><button id="ragain" class="on">Rejouer (T)</button><button id="rquit2">Quitter (X)</button></div></div>
   <div class="panel" id="defbar"><div id="dbname"></div><div id="dbval"></div><div class="row"><span id="dbinfo"></span><button id="dbquit" title="Touche X">Abandonner (X)</button></div></div>
@@ -210,6 +215,6 @@ body:has(#tuto:not([hidden])) #trick{top:31%}
 </div>
 <div id="wheel" role="dialog" aria-label="Roue des véhicules" hidden><div id="whbox"><div id="whmid"><b id="whname"></b><span id="whtxt"></span></div></div></div>
 <script>if (location.protocol === "file:") document.getElementById("lstep").textContent = "Ce jeu se lance depuis un site : mets ces fichiers en ligne (voir README.md).";</script>
-<script type="module" src="jeu.js"></script>
+<script type="module" src="jeu.js?v=20261226"></script>
 </body>
 </html>
