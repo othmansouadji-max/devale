@@ -149,15 +149,15 @@ body:has(#tuto:not([hidden])) #trick{top:31%}
         <button data-go="set">Réglages</button>
       </nav>
       <section class="pg" data-pg="play" hidden><h2>Choisir une descente</h2>
-        <div id="sports" role="group" aria-label="Sport"><button data-sport="ski">Ski</button><button data-sport="vtt">VTT</button><button data-sport="bmx">BMX</button><button data-sport="para">Parachute et hélico</button><button data-sport="surf">Surf et bateau</button></div>
+        <div id="sports" role="group" aria-label="Sport"><button data-sport="ski">Ski</button><button data-sport="snow">Snowboard</button><button data-sport="vtt">VTT</button><button data-sport="bmx">BMX</button><button data-sport="para">Parachute et hélico</button><button data-sport="surf">Surf et bateau</button></div>
         <h3>Ride libre</h3><div id="starts" class="grid2"></div>
         <div id="offp"><h3>Hors-piste, déposé au sommet</h3><div id="starts2" class="grid2"></div></div>
         <h3 id="racesh">Courses chronométrées</h3><div id="races" class="grid2"></div>
         <h3>Survoler la montagne</h3><div id="zones" class="chips"></div>
       </section>
-      <section class="pg" data-pg="defis" hidden><h2>Défis</h2><p>Seize riders t'attendent sur la montagne. Chaque étoile gagnée débloque du style au vestiaire.</p><div id="dlist"></div></section>
+      <section class="pg" data-pg="defis" hidden><h2>Défis</h2><p>Vingt et un riders t'attendent sur la montagne. Chaque étoile gagnée débloque du style au vestiaire.</p><div id="dlist"></div></section>
       <section class="pg" data-pg="tuto" hidden><h2>Tutoriel</h2><p>Deux minutes pour apprendre les gestes, directement sur la neige, au bike park, sur le lac ou dans le ciel.</p>
-        <div class="grid2"><button data-tuto="ski" class="go">Apprendre le ski</button><button data-tuto="vtt" class="go">Apprendre le vélo</button><button data-tuto="para" class="go">Apprendre le parachute</button><button data-tuto="heli" class="go">Piloter l'hélico</button><button data-tuto="surf" class="go">Apprendre le surf</button></div>
+        <div class="grid2"><button data-tuto="ski" class="go">Apprendre le ski</button><button data-tuto="snow" class="go">Apprendre le snowboard</button><button data-tuto="vtt" class="go">Apprendre le vélo</button><button data-tuto="para" class="go">Apprendre le parachute</button><button data-tuto="heli" class="go">Piloter l'hélico</button><button data-tuto="surf" class="go">Apprendre le surf</button></div>
         <h3>Toutes les touches</h3><div id="keys"></div></section>
       <section class="pg" data-pg="set" hidden><h2>Réglages</h2>
         <h3>Son</h3>
@@ -220,6 +220,6 @@ body:has(#tuto:not([hidden])) #trick{top:31%}
 </div>
 <div id="wheel" role="dialog" aria-label="Roue des véhicules" hidden><div id="whbox"><div id="whmid"><b id="whname"></b><span id="whtxt"></span></div></div></div>
 <script>if (location.protocol === "file:") document.getElementById("lstep").textContent = "Ce jeu se lance depuis un site : mets ces fichiers en ligne (voir README.md).";</script>
-<script type="module" src="jeu.js?v=20261226b"></script>
+<script type="module" src="jeu.js?v=20261226c"></script>
 </body>
 </html>
