@@ -9,11 +9,11 @@
 <link rel="icon" href="icone.svg" type="image/svg+xml">
 <link rel="stylesheet" href="polices.css">
 <style>
-:root{color-scheme:dark;--ink:#f3f6f9;--panel:rgba(12,20,28,.58);--acc:#ff6a2b}
+:root{color-scheme:dark;--ink:#f3f6f9;--panel:rgba(12,20,28,.74);--acc:#ff6a2b}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden;background:#0d1620;color:var(--ink);font:15px/1.4 Barlow,system-ui,sans-serif}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
-.panel{position:fixed;background:var(--panel);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:12px;padding:12px 14px;pointer-events:auto}
+.panel{position:fixed;background:var(--panel);border-radius:12px;padding:12px 14px;pointer-events:auto}
 #hud{position:fixed;inset:0;pointer-events:none;z-index:2;transition:opacity .3s}
 #hud.off{opacity:0}
 h1{font:700 26px/1.05 "Barlow Condensed",system-ui,sans-serif;margin:0 0 2px}
@@ -40,6 +40,7 @@ details summary{cursor:pointer;list-style:none}details summary::-webkit-details-
 .lbl{font-size:12px;text-transform:uppercase;letter-spacing:.08em;opacity:.65;margin:10px 0 5px}
 #speedo{left:50%;bottom:14px;transform:translateX(-50%);text-align:center;padding:8px 18px;min-width:150px}
 #speedo .v{font:700 44px/1 "Barlow Condensed",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#fps{position:fixed;right:12px;bottom:8px;font:600 13px Barlow,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#fff;background:rgba(12,20,28,.7);border-radius:8px;padding:4px 9px;pointer-events:none}
 #speedo .u{font-size:13px;opacity:.7}
 #speedo .s{display:flex;justify-content:space-between;gap:14px;font-size:13px;margin-top:4px;opacity:.85}
 #speedo .s b{color:#ffc29e;font-variant-numeric:tabular-nums}
@@ -54,6 +55,7 @@ details summary{cursor:pointer;list-style:none}details summary::-webkit-details-
 #tbtns{position:fixed;right:16px;bottom:200px;display:none;flex-direction:column;gap:12px;pointer-events:auto}
 #tbtns [hidden],#racesh[hidden]{display:none}#tbtns button{width:74px;height:74px;border-radius:50%;background:rgba(12,20,28,.6);font-size:15px}
 @media(pointer:coarse){#tbtns{display:flex}}
+body.para #tboost{display:none}#speedo.hy .v{color:#ffd15a}#speedo.bo .v{color:#ff6a2b}#speedo.bo{box-shadow:0 0 0 2px #ff6a2b}
 body.free #speedo,body.free #tbtns,body.free #prompt,body.free #trick{display:none}
 body:not(.free) .freeonly{display:none}
 body.free .skionly,body.bike .skionly,body.free .bikeonly,body:not(.bike) .bikeonly{display:none}
@@ -99,7 +101,7 @@ body.netrace #rrestart{display:none}#restop .pdot{margin-right:10px;align-self:c
 .st{color:#ffd15a;letter-spacing:.05em}.st i{font-style:normal;opacity:.28}#dlist{display:grid;gap:4px;max-height:210px;overflow-y:auto}#dlist button{display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left}#dstars{color:#ffd15a}
 .tag.npc>i{background:#ffd15a}
 @media(max-width:700px){#speedo{left:12px;transform:none;min-width:0}}
-#hbar{position:fixed;left:12px;top:12px;display:flex;gap:10px;align-items:center;pointer-events:auto}#menubtn,#vehbtn,#offbtn{min-height:40px;background:var(--panel);backdrop-filter:blur(8px);padding:0 16px}#hchip{font-weight:600;font-size:14px;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+#hbar{position:fixed;left:12px;top:12px;display:flex;gap:10px;align-items:center;pointer-events:auto}#menubtn,#vehbtn,#offbtn{min-height:40px;background:var(--panel);padding:0 16px}#hchip{font-weight:600;font-size:14px;text-shadow:0 1px 6px rgba(0,0,0,.6)}
 #vehkey,#offbtn b{color:#ffc29e;margin-left:4px}@media(pointer:coarse){#vehkey,#offbtn b{display:none}}body.free #offbtn{display:none}@media(max-width:700px){#hbar{gap:6px}#menubtn,#vehbtn,#offbtn{padding:0 11px}}
 #wheel{position:fixed;inset:0;z-index:4;display:grid;place-items:center;background:radial-gradient(circle,rgba(8,14,20,.5) 25%,rgba(8,14,20,.2) 75%);touch-action:none}#wheel[hidden]{display:none}#whbox{position:relative;width:min(560px,94vw,88vh);aspect-ratio:1}#whbox svg{display:block;width:100%;height:100%}#whmid{position:absolute;inset:29%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;pointer-events:none;border-radius:50%;background:rgba(12,20,28,.82);padding:8%}#whname{font:700 clamp(20px,4.6vmin,32px)/1.05 "Barlow Condensed",system-ui,sans-serif}#whtxt{margin-top:4px;font-size:clamp(12px,2vmin,15px);line-height:1.25;color:#dbe2e8}
 #wheel g{cursor:pointer}#wheel .seg{fill:rgba(12,20,28,.8)}#wheel .ico{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}#wheel text{font:600 21px "Barlow Condensed",system-ui,sans-serif;fill:var(--ink);text-anchor:middle}#wheel .num{font-size:14px;opacity:.6}#wheel g.on .seg{fill:var(--acc)}#wheel g.on .ico{stroke:#1a0d05}#wheel g.on text{fill:#1a0d05;opacity:1}@media(pointer:coarse){#wheel .num{display:none}}
@@ -166,6 +168,8 @@ body:has(#tuto:not([hidden])) #trick{top:31%}
         <div class="srow"><span>Morceau : <span id="mustrack">Coupée</span></span><button id="musnext">Suivant</button></div>
         <h3>Image</h3>
         <div class="srow"><span>Qualité</span><div class="seg" id="gfx"></div></div>
+        <div class="srow"><span>Images par seconde</span><div class="seg" id="fpsq"></div></div>
+        <div class="srow"><span>Vitesse en descente libre</span><div class="seg" id="fou"></div></div>
         <div class="srow"><span>Skieurs et public</span><div class="seg" id="npcq"></div></div>
         <label class="srow" for="sun"><span>Heure du jour</span><input type="range" id="sun" min="1" max="62" value="26" step="0.5"></label>
         <h3>Commandes</h3>
@@ -189,7 +193,8 @@ body:has(#tuto:not([hidden])) #trick{top:31%}
   <div class="panel" id="defbar"><div id="dbname"></div><div id="dbval"></div><div class="row"><span id="dbinfo"></span><button id="dbquit" title="Touche X">Abandonner (X)</button></div></div>
   <div class="panel" id="talk" role="dialog" aria-label="Défi" hidden><div class="mphead"><h2 id="tkname"></h2><button id="tkclose" title="Échap">Fermer</button></div><p id="tkline"></p><ul class="mplist" id="tklv"></ul></div>
   <div id="dress" role="dialog" aria-label="Vestiaire" hidden><div class="mphead"><h2>Vestiaire</h2><button id="drclose" title="Échap" class="go">Terminé</button></div><div id="drtabs" role="tablist"></div><div id="drbody"></div><div class="row"><button id="drrand">Au hasard</button><span id="drstars"></span></div></div>
-  <div id="tbtns"><button id="tjump">Saut</button><button id="tgrab">Grab</button><button id="tmore" hidden>Place</button></div>
+  <div id="tbtns"><button id="tboost">Boost</button><button id="tjump">Saut</button><button id="tgrab">Grab</button><button id="tmore" hidden>Place</button></div>
+  <div id="fps" hidden>…</div>
   <div id="toast" role="status"></div>
   <div class="panel" id="mp" role="dialog" aria-label="Multijoueur" hidden>
     <div class="mphead"><h2>Multijoueur</h2><button id="mpclose" title="Échap">Fermer</button></div>
@@ -215,6 +220,6 @@ body:has(#tuto:not([hidden])) #trick{top:31%}
 </div>
 <div id="wheel" role="dialog" aria-label="Roue des véhicules" hidden><div id="whbox"><div id="whmid"><b id="whname"></b><span id="whtxt"></span></div></div></div>
 <script>if (location.protocol === "file:") document.getElementById("lstep").textContent = "Ce jeu se lance depuis un site : mets ces fichiers en ligne (voir README.md).";</script>
-<script type="module" src="jeu.js?v=20261226"></script>
+<script type="module" src="jeu.js?v=20261226b"></script>
 </body>
 </html>
